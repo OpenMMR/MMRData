@@ -1,0 +1,17 @@
+.vp-doc figure { margin: 28px 0; }
+.vp-doc figure img { width: 100%; }
+.vp-doc figcaption { font-size: 14px; line-height: 1.5; color: var(--vp-c-text-2); margin-top: 6px; }
+:root {
+  --vp-c-brand-1: #2c6fb7;
+  --vp-c-brand-2: #3a7fc8;
+  --vp-c-brand-3: #2c6fb7;
+  --vp-c-brand-soft: rgba(44, 111, 183, 0.14);
+}
+.VPHero .image-src { width: 400px; height: auto; max-width: 70vw; max-height: none; }
+.preview-note { border: 1px solid var(--vp-c-warning-1); background: var(--vp-c-warning-soft); border-radius: 8px;
+  padding: 10px 14px; margin: 16px 0; font-size: 14px; }
+.ds-table td:first-child { white-space: nowrap; color: var(--vp-c-text-2); }
+.badge-ok { color: #2e8b57; font-weight: 600; }
+.badge-bad { color: #c0392b; font-weight: 600; }
+.badge-test { color: #d9822b; font-weight: 600; }
+.vp-doc select { border: 1px solid var(--vp-c-divider); border-radius: 6px; padding: 2px 8px; margin: 0 6px; }

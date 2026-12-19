@@ -1,0 +1,60 @@
+name: Suggest a data set
+description: Propose a data set on Zenodo for the catalogue; a curator opens the pull request.
+title: "Data set: "
+labels: ["data set"]
+body:
+  - type: input
+    id: doi
+    attributes:
+      label: Zenodo DOI
+      description: The concept DOI of the record (it resolves to the newest version).
+      placeholder: 10.5281/zenodo.1234567
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Title
+    validations:
+      required: true
+  - type: dropdown
+    id: purpose
+    attributes:
+      label: Purpose
+      multiple: true
+      options: [tracking, sensing, calibration, characterisation, simulation]
+    validations:
+      required: true
+  - type: dropdown
+    id: sensors
+    attributes:
+      label: Sensor profiles in the files
+      multiple: true
+      options: [mmr, lc, magnetoelastic]
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Setup
+      description: The coil system in one line.
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact
+    validations:
+      required: true
+  - type: input
+    id: derived
+    attributes:
+      label: Derived from
+      description: Only for converted data, the DOI of the original.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What was measured, why, under which conditions, what is known about the sensors, known problems.
+    validations:
+      required: true
