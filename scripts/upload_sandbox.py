@@ -60,7 +60,8 @@ def metadata(path, info):
 
 def entry(path, info, doi, title):
     profiles = sorted({p for p in (info.get("sensors") or {}).values() if p})
-    q = json.dumps                                   # a JSON string is a YAML string, colons included
+    def q(s):                                        # a JSON string is a YAML string, colons included
+        return json.dumps(s, ensure_ascii=False)
     return (f"---\ndoi: {doi}\ntitle: {q(title)}\npurpose: [test]\nsensors: [{', '.join(profiles)}]\n"
             f"setup: {q(SETUP)}\ncontact: {q('OpenMMR, https://github.com/OpenMMR/MMRData/issues')}\n---\n"
             f"Test entry for the preview of the catalogue: the example file `{path.name}` of the MMR Data Format, "
