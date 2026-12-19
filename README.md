@@ -15,7 +15,9 @@ the Zenodo sandbox, marked as tests.
   merge them. How to contribute: [contribute](https://openmmr.github.io/MMRData/contribute) on the site.
 - A **check** (`scripts/check.py`) fetches each record from Zenodo, checks access and licence (CC BY 4.0, CC0,
   CC BY-NC 4.0), downloads the files in the format up to a size limit, validates them and writes what it found
-  to `generated/`. It runs on every pull request (with a comment) and nightly for all entries.
+  to `generated/`, with preview pictures drawn from the files (`scripts/previews.py`: the setup from above
+  with sensors and tracks, the received spectrum, what was sensed over time) and what the data set contains
+  (tracking, sensing). It runs on every pull request (with a comment) and nightly for all entries.
 - The **site** (`docs/`, VitePress) is built from the entries and the check results and deployed to GitHub
   Pages.
 

@@ -15,3 +15,18 @@
 .badge-bad { color: #c0392b; font-weight: 600; }
 .badge-test { color: #d9822b; font-weight: 600; }
 .vp-doc select { border: 1px solid var(--vp-c-divider); border-radius: 6px; padding: 2px 8px; margin: 0 6px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 20px; }
+.gallery figure { margin: 0; }
+.gallery img { width: 100%; background: white; }
+.gallery figcaption { font-size: 13px; color: var(--vp-c-text-2); }
+.thumb img { width: 90px; max-width: none; }
+.hint { color: var(--vp-c-text-3); font-size: 13px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 16px; }
+.vp-doc a.card { display: block; border: 1px solid var(--vp-c-divider); border-radius: 10px; padding: 12px;
+  text-decoration: none; color: var(--vp-c-text-1); transition: border-color 0.2s; }
+.vp-doc a.card:hover { border-color: var(--vp-c-brand-1); }
+.card img { width: 100%; aspect-ratio: 9 / 8; object-fit: contain; background: white; }
+.card-title { font-weight: 600; margin: 8px 0 6px; line-height: 1.35; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 12px; background: var(--vp-c-default-soft); border-radius: 10px; padding: 0 8px; }
+.card-status { font-size: 13px; margin-top: 6px; }

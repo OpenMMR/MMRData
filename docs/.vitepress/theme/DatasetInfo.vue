@@ -7,6 +7,9 @@ const problems = props.entry.check?.problems ?? []
 // sandbox DOIs do not resolve; their records are linked directly
 const doiUrl = (d) => (String(d).startsWith('10.5072/') ? (z.url ?? '#') : 'https://doi.org/' + d)
 const mb = (s) => (s / 1e6).toFixed(1) + ' MB'
+import { withBase } from 'vitepress'
+const pictures = props.entry.check?.pictures ?? []
+const contains = props.entry.check?.contains ?? []
 const first = files.find((f) => f.checked && f.format === 'mmr-measurement')?.name ?? 'run1.mmr'
 </script>
 
@@ -14,12 +17,19 @@ const first = files.find((f) => f.checked && f.format === 'mmr-measurement')?.na
   <div v-if="z.sandbox" class="preview-note">
     Test entry: the record is in the Zenodo sandbox, its DOI is not real.
   </div>
+  <div v-if="pictures.length" class="gallery">
+    <figure v-for="p in pictures" :key="p.file">
+      <img :src="withBase(`/previews/${entry.slug}/${p.file}`)" :alt="p.caption" />
+      <figcaption>{{ p.caption }}</figcaption>
+    </figure>
+  </div>
   <table class="ds-table">
     <tbody>
       <tr><td>DOI</td><td><a :href="doiUrl(entry.doi)">{{ entry.doi }}</a></td></tr>
       <tr v-if="z.creators"><td>Creators</td><td>{{ z.creators.join('; ') }}</td></tr>
       <tr v-if="z.publication_date"><td>Published</td><td>{{ z.publication_date }}<span v-if="z.version">, version {{ z.version }}</span></td></tr>
       <tr v-if="z.licence"><td>Licence</td><td>{{ z.licence }}</td></tr>
+      <tr><td>Content</td><td>{{ contains.length ? contains.join(' and ') : 'measurements only' }} <span class="hint">(found in the files)</span></td></tr>
       <tr><td>Purpose</td><td>{{ (entry.purpose ?? []).join(', ') }}</td></tr>
       <tr><td>Sensors</td><td>{{ (entry.sensors ?? []).join(', ') }}</td></tr>
       <tr><td>Setup</td><td>{{ entry.setup }}</td></tr>

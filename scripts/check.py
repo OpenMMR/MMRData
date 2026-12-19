@@ -21,6 +21,7 @@ import numpy as np
 import yaml
 
 import mmrdataformat as mdf
+from previews import previews
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = ["doi", "title", "purpose", "sensors", "setup", "contact"]
@@ -151,7 +152,7 @@ def check_entry(path, max_bytes):
     if lic not in LICENCES:
         problems.append(f"zenodo: licence {lic or 'none'} is not one of {', '.join(LICENCES.values())}")
 
-    checked, total = [], 0
+    checked, total, local = [], 0, []
     with tempfile.TemporaryDirectory() as tmp:
         for name, size, url in file_entries(rec):
             if not name.endswith(FORMAT_SUFFIXES):
@@ -167,7 +168,13 @@ def check_entry(path, max_bytes):
             except Exception as e:                                 # noqa: BLE001
                 s = {"valid": False, "problems": [f"cannot read: {e}"]}
             checked.append({"name": name, "size": size, "checked": True, **s})
-            dest.unlink(missing_ok=True)
+            if s.get("valid"):
+                local.append(dest)
+        try:
+            report["pictures"], report["contains"] = previews(local, ROOT / "generated" / "previews" / slug)
+        except Exception as e:                                     # noqa: BLE001 - a data set without pictures is still listed
+            report["pictures"], report["contains"] = [], []
+            print(f"{slug}: no previews: {e}", file=sys.stderr)
     report["files"] = checked
     if not any(c.get("checked") for c in checked):
         problems.append("files: no file in the MMR Data Format was checked")
@@ -189,6 +196,8 @@ def markdown(reports):
         z = r.get("zenodo", {})
         ok = "✅" if not r["problems"] else "❌"
         lines.append(f"### {ok} {r['slug']}")
+        if r.get("contains"):
+            lines.append(f"- contains: {', '.join(r['contains'])}")
         if z:
             lines.append(f"- Zenodo{' sandbox' if z.get('sandbox') else ''}: [{z.get('title')}]({z.get('url')}), "
                          f"{z.get('licence')}, {z.get('access')}")
