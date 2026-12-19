@@ -13,7 +13,8 @@ The MMR Data Format is a draft (0.3). Until its release, entries point to test r
 - The format version in the description.
 - Data published in another format: convert them, and deposit the converted files as a record of their own that
   names the original as its source (related identifier "is derived from"), credits its creators and keeps its
-  licence. Put the converter into the record.
+  licence. Describe in the record how the files were derived (a `PROVENANCE.md`: source, what was taken over,
+  what was added and from where, what is unknown); the converter itself is welcome but not required.
 
 ## 2 Add an entry
 
