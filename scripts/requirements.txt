@@ -1,0 +1,4 @@
+h5py
+numpy
+pyyaml
+mmr-data-format @ git+https://github.com/OpenMMR/MMRDataFormat#subdirectory=python
