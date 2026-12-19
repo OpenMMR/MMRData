@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: mmrdata
+  name: MMRData
   text: Open measurements of wireless magnetic sensors
   tagline: A curated catalogue of data sets in the MMR Data Format. The data stay on Zenodo; every entry is checked against its files. Preview while the format is a draft.
   image:
