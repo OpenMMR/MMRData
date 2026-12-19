@@ -2,8 +2,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vitepress dev",
-    "build": "vitepress build"
+    "previews": "rm -rf public/previews && mkdir -p public/previews && (cp -R ../generated/previews/. public/previews/ 2>/dev/null || true)",
+    "dev": "npm run previews && vitepress dev",
+    "build": "npm run previews && vitepress build"
   },
   "devDependencies": {
     "gray-matter": "^4.0.3",

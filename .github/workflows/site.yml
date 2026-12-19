@@ -24,6 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r scripts/requirements.txt
+      - run: sudo apt-get install -y --no-install-recommends fontconfig >/dev/null
       - name: Check every entry
         run: python scripts/check.py --summary summary.md || true     # problems are shown on the site
       - run: cat summary.md >> "$GITHUB_STEP_SUMMARY"

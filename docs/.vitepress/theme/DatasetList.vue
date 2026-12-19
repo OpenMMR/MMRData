@@ -5,11 +5,15 @@ import { data } from '../../datasets.data.js'
 
 const profile = ref('')
 const purpose = ref('')
+const content = ref('')
+const kind = (e) => { const c = e.check?.contains ?? []; return c.length === 2 ? 'tracking and sensing' : c.length ? c[0] : 'measurements' }
+const kinds = [...new Set(data.map(kind))].sort()
 const profiles = [...new Set(data.flatMap((e) => e.sensors ?? []))].sort()
 const purposes = [...new Set(data.flatMap((e) => e.purpose ?? []))].sort()
 const shown = computed(() => data.filter((e) =>
   (!profile.value || (e.sensors ?? []).includes(profile.value)) &&
-  (!purpose.value || (e.purpose ?? []).includes(purpose.value))))
+  (!purpose.value || (e.purpose ?? []).includes(purpose.value)) &&
+  (!content.value || kind(e) === content.value)))
 const status = (e) => !e.check ? ['', 'not checked yet'] :
   e.check.problems?.length ? ['badge-bad', 'problems found'] :
   e.check.zenodo?.sandbox ? ['badge-test', 'test record (sandbox)'] : ['badge-ok', 'valid']
@@ -24,20 +28,22 @@ const status = (e) => !e.check ? ['', 'not checked yet'] :
     <p>
       Sensor profile
       <select v-model="profile"><option value="">all</option><option v-for="p in profiles" :key="p">{{ p }}</option></select>
+      · Content
+      <select v-model="content"><option value="">all</option><option v-for="k in kinds" :key="k">{{ k }}</option></select>
       · Purpose
       <select v-model="purpose"><option value="">all</option><option v-for="p in purposes" :key="p">{{ p }}</option></select>
     </p>
-    <table>
-      <thead><tr><th>Data set</th><th>Sensors</th><th>Purpose</th><th>Licence</th><th>Check</th></tr></thead>
-      <tbody>
-        <tr v-for="e in shown" :key="e.slug">
-          <td><a :href="withBase(`/datasets/${e.slug}`)">{{ e.title }}</a></td>
-          <td>{{ (e.sensors ?? []).join(', ') }}</td>
-          <td>{{ (e.purpose ?? []).join(', ') }}</td>
-          <td>{{ e.check?.zenodo?.licence ?? '' }}</td>
-          <td :class="status(e)[0]">{{ status(e)[1] }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="cards">
+      <a v-for="e in shown" :key="e.slug" class="card" :href="withBase(`/datasets/${e.slug}`)">
+        <img v-if="e.check?.pictures?.length" :src="withBase(`/previews/${e.slug}/${e.check.pictures[0].file}`)" alt="" />
+        <div class="card-title">{{ e.title }}</div>
+        <div class="chips">
+          <span v-for="p in e.sensors ?? []" :key="p" class="chip">{{ p }}</span>
+          <span class="chip">{{ kind(e) }}</span>
+          <span v-if="e.check?.zenodo?.licence" class="chip">{{ e.check.zenodo.licence }}</span>
+        </div>
+        <div :class="status(e)[0]" class="card-status">{{ status(e)[1] }}</div>
+      </a>
+    </div>
   </template>
 </template>
