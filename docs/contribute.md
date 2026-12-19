@@ -30,6 +30,7 @@ sensors: [mmr]                     # sensor profiles in the files: mmr, lc, magn
 setup: 2 × 2 planar array, 25 mm square coils
 contact: name, e-mail
 derivedFrom: 10.5281/zenodo.7654321   # only for converted data: the original
+files: [run1.mmr, run1.processings.h5]  # only if the record holds several data sets: this entry's files
 related: [10.1234/paper]           # papers that use the data
 ---
 What was measured, why, under which conditions, what is known about the sensors, known problems.

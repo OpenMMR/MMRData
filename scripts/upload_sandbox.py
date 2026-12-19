@@ -11,33 +11,16 @@ import argparse
 import json
 import os
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check import summarize  # noqa: E402
+from zenodo import HOST, request  # noqa: E402
 
-HOST = "https://sandbox.zenodo.org"
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT.parent / "MMRDataFormat" / "examples"
 DEFAULT_FILES = ["torsion-array4.mmr", "lc-array4.mmr", "magnetoelastic-array4.mmr"]
 SETUP = "2 × 2 planar array of 25 mm square coils that transmit and receive"
-
-
-def request(method, url, token, body=None, data=None, content_type="application/json"):
-    headers = {"Authorization": f"Bearer {token}", "User-Agent": "MMRData-sandbox-upload"}
-    if body is not None:
-        data = json.dumps(body).encode()
-    if data is not None:
-        headers["Content-Type"] = content_type
-    req = urllib.request.Request(url, data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=600) as r:
-            text = r.read()
-            return json.loads(text) if text else {}
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"{method} {url}: HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from None
 
 
 def metadata(path, info):

@@ -3,6 +3,7 @@ const props = defineProps({ entry: Object })
 const z = props.entry.check?.zenodo ?? {}
 const checked = Object.fromEntries((props.entry.check?.files ?? []).map((f) => [f.name, f]))
 const files = (z.files ?? []).map((f) => ({ ...f, ...(checked[f.name] ?? { checked: false, reason: 'not in the format' }) }))
+  .filter((f) => f.reason !== 'not part of this entry')
 const problems = props.entry.check?.problems ?? []
 // sandbox DOIs do not resolve; their records are linked directly
 const doiUrl = (d) => (String(d).startsWith('10.5072/') ? (z.url ?? '#') : 'https://doi.org/' + d)

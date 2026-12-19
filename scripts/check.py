@@ -154,7 +154,11 @@ def check_entry(path, max_bytes):
 
     checked, total, local = [], 0, []
     with tempfile.TemporaryDirectory() as tmp:
+        selected = set(meta.get("files") or [])                # an entry may cover only some files of a record
         for name, size, url in file_entries(rec):
+            if selected and name not in selected:
+                checked.append({"name": name, "size": size, "checked": False, "reason": "not part of this entry"})
+                continue
             if not name.endswith(FORMAT_SUFFIXES):
                 continue
             if total + size > max_bytes:
@@ -176,6 +180,10 @@ def check_entry(path, max_bytes):
             report["pictures"], report["contains"] = [], []
             print(f"{slug}: no previews: {e}", file=sys.stderr)
     report["files"] = checked
+    names = {n for n, _, _ in file_entries(rec)}
+    for f in meta.get("files") or []:
+        if f not in names:
+            problems.append(f"entry: file {f} is not in the record")
     if not any(c.get("checked") for c in checked):
         problems.append("files: no file in the MMR Data Format was checked")
     for c in checked:
