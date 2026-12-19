@@ -3,7 +3,7 @@ import { defineConfig } from 'vitepress'
 const base = '/MMRData/'
 
 export default defineConfig({
-  title: 'mmrdata',
+  title: 'MMRData',
   description: 'A curated catalogue of open data sets of wireless magnetic sensors in the MMR Data Format',
   base,
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }]],
