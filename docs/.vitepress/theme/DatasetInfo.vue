@@ -53,6 +53,8 @@ const first = files.find((f) => f.checked && f.format === 'mmr-measurement')?.na
       <tr><td>Content</td><td>{{ contains.length ? contains.join(' and ') : 'measurements only' }} <span class="hint">(found in the files)</span></td></tr>
       <tr v-if="entry.purpose?.length"><td>Purpose</td><td>{{ entry.purpose.join(', ') }}</td></tr>
       <tr><td>Sensors</td><td>{{ (entry.sensors ?? []).join(', ') }}</td></tr>
+      <tr><td>Group</td><td>{{ entry.group }}</td></tr>
+      <tr v-if="entry.check?.system"><td>System</td><td>{{ entry.check.system }}</td></tr>
       <tr><td>Setup</td><td>{{ entry.setup }}</td></tr>
       <tr><td>Contact</td><td>{{ entry.contact }}</td></tr>
       <tr v-if="entry.derivedFrom"><td>Derived from</td><td><a :href="doiUrl(entry.derivedFrom)">{{ entry.derivedFrom }}</a></td></tr>
