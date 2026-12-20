@@ -27,6 +27,8 @@ doi: 10.5281/zenodo.1234567       # the concept DOI: it always resolves to the n
 title: Torsional MMR tracked above a 2 × 2 coil array
 purpose: [benchmark]               # optional: calibration, characterisation, simulation, benchmark, test
 sensors: [mmr]                     # sensor profiles in the files: mmr, lc, magnetoelastic
+group: Institute of Medical Engineering, Lübeck   # who measured
+system: IMTE2 bench                # optional: the system, if the files do not name it
 setup: 2 × 2 planar array, 25 mm square coils
 contact: name, e-mail
 derivedFrom: 10.5281/zenodo.7654321   # only for converted data: the original
