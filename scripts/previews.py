@@ -4,7 +4,7 @@ tracks, the spectrum of the received signals, and the course of what was sensed.
     previews(files, outdir) -> (pictures, contains)
 
 `files` are the downloaded files of one record that are in the MMR Data Format. A data set "contains" tracking
-if a file holds a sensor track (a pose trajectory in /scene or pose estimates of a processing), and sensing if it
+if a file holds a sensor track (a pose trajectory in /scene or pose estimates of a result), and sensing if it
 holds measurands or mode estimates over several frames.
 """
 from pathlib import Path
@@ -313,14 +313,14 @@ def previews(files, outdir):
             t = mdf.read(f, strict=False).tree
         except Exception:                                      # noqa: BLE001 - an unreadable file has no preview
             continue
-        if "processings" in t:
+        if "results" in t:
             processings.append(t)
         elif "measurement" in t and "rx" in t:
             measurements[str(t["measurement"]["id"])] = (Path(f).name, t)
     if not measurements:
         return [], []
     mid, (name, tree) = next(iter(measurements.items()))
-    procs = [p for t in processings for p in t["processings"].values() if str(p.get("measurement")) == mid]
+    procs = [p for t in processings for p in t["results"].values() if str(p.get("measurement")) == mid]
     pictures = []
     setup_view(tree, procs, outdir / "setup.svg")
     pictures.append({"file": "setup.svg", "caption": f"Setup from above with the sensors ({name})"})
