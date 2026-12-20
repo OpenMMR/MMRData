@@ -30,3 +30,19 @@
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { font-size: 12px; background: var(--vp-c-default-soft); border-radius: 10px; padding: 0 8px; }
 .card-status { font-size: 13px; margin-top: 6px; }
+.toolbar { display: flex; gap: 12px; align-items: center; margin: 16px 0 6px; }
+.ds-search { flex: 1; border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 6px 12px; font-size: 15px; }
+.ds-search:focus { border-color: var(--vp-c-brand-1); outline: none; }
+.views { display: flex; border: 1px solid var(--vp-c-divider); border-radius: 8px; overflow: hidden; }
+.views button { padding: 6px 12px; font-size: 14px; color: var(--vp-c-text-2); }
+.views button.active { background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); font-weight: 600; }
+.filters { margin-top: 6px; }
+.count { color: var(--vp-c-text-3); font-size: 13px; margin-left: 10px; }
+.vp-doc table.ds-list { display: table; width: 100%; font-size: 14px; }
+.vp-doc table.ds-list td, .vp-doc table.ds-list th { padding: 6px 8px; vertical-align: middle; }
+.ds-list .thumb img { width: 64px; max-width: none; background: white; }
+.ds-list .num { text-align: right; white-space: nowrap; }
+/* the list of data sets uses the full width */
+.wide-page .VPDoc .container, .wide-page .VPDoc .content-container { max-width: 1180px !important; }
+.wide-page .VPDoc .content { max-width: none !important; }
+.ds-list .nowrap { white-space: nowrap; }
