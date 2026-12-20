@@ -24,8 +24,9 @@ import mmrdataformat as mdf
 from previews import previews
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIRED = ["doi", "title", "purpose", "sensors", "setup", "contact"]
-PURPOSES = {"tracking", "sensing", "calibration", "characterisation", "simulation", "test"}
+REQUIRED = ["doi", "title", "sensors", "setup", "contact"]
+# Purposes the files do not show; whether a data set holds tracking or sensing is read from the files (contains).
+PURPOSES = {"calibration", "characterisation", "simulation", "benchmark", "test"}
 LICENCES = {"cc-by-4.0": "CC BY 4.0", "cc0-1.0": "CC0 1.0", "cc-by-nc-4.0": "CC BY-NC 4.0"}
 HOSTS = {"10.5281": "https://zenodo.org", "10.5072": "https://sandbox.zenodo.org"}
 FORMAT_SUFFIXES = (".mmr", ".h5")
@@ -125,7 +126,9 @@ def check_entry(path, max_bytes):
     if not description:
         problems.append("entry: the description is empty")
     for p in meta.get("purpose") or []:
-        if p not in PURPOSES:
+        if p in ("tracking", "sensing"):
+            problems.append(f"entry: purpose {p} is read from the files; leave it out")
+        elif p not in PURPOSES:
             problems.append(f"entry: purpose {p} is not one of {sorted(PURPOSES)}")
     report["entry"] = meta
     if not meta.get("doi"):

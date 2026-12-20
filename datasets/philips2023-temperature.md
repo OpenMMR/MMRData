@@ -1,7 +1,6 @@
 ---
 doi: 10.5072/zenodo.667232
 title: "Temperature sensing with an MMR (Philips, Gleich et al. 2023)"
-purpose: [sensing]
 sensors: [mmr]
 setup: "Philips 4 × 4 array of flat spiral coils (15 turns, 140 mm pitch) that transmit and receive"
 contact: "OpenMMR (conversion), https://github.com/OpenMMR/MMRData/issues; data: Philips Research (Gleich et al.)"

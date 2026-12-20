@@ -25,7 +25,7 @@ Open a pull request that adds `datasets/<slug>.md`, starting from
 ---
 doi: 10.5281/zenodo.1234567       # the concept DOI: it always resolves to the newest version
 title: Torsional MMR tracked above a 2 × 2 coil array
-purpose: [tracking]                # tracking, sensing, calibration, characterisation, simulation
+purpose: [benchmark]               # optional: calibration, characterisation, simulation, benchmark, test
 sensors: [mmr]                     # sensor profiles in the files: mmr, lc, magnetoelastic
 setup: 2 × 2 planar array, 25 mm square coils
 contact: name, e-mail
@@ -43,10 +43,12 @@ opens the pull request.
 
 On the pull request a check fetches the record from Zenodo, checks access and licence, downloads the files in the
 format (up to 1 GB) and validates them. It reports format versions, sensors and profiles, frames and sampling
-rates, and whether the sensors named in the entry match the files.
+rates, whether the data hold tracking (a sensor track) or sensing (measurands, or mode frequencies in frames meant
+for sensing), and whether the sensors named in the entry match the files. Tracking and sensing are therefore not
+named as purpose; `purpose` is only for what the files do not show.
 
 ## 4 Review
 
 A curator (a member of the OpenMMR organisation, not the contributor) reviews what the check cannot: description,
-purpose, contact, and that the data hold no personal data and nothing that may not be shared. After merging, the
+contact, and that the data hold no personal data and nothing that may not be shared. After merging, the
 site is rebuilt. A nightly run fetches the Zenodo metadata again, so new versions show up.

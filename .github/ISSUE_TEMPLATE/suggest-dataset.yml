@@ -20,11 +20,10 @@ body:
   - type: dropdown
     id: purpose
     attributes:
-      label: Purpose
+      label: Purpose (optional)
+      description: Only what the files do not show; tracking and sensing are read from the files.
       multiple: true
-      options: [tracking, sensing, calibration, characterisation, simulation]
-    validations:
-      required: true
+      options: [calibration, characterisation, simulation, benchmark, test]
   - type: dropdown
     id: sensors
     attributes:

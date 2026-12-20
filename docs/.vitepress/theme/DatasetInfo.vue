@@ -31,7 +31,7 @@ const first = files.find((f) => f.checked && f.format === 'mmr-measurement')?.na
       <tr v-if="z.publication_date"><td>Published</td><td>{{ z.publication_date }}<span v-if="z.version">, version {{ z.version }}</span></td></tr>
       <tr v-if="z.licence"><td>Licence</td><td>{{ z.licence }}</td></tr>
       <tr><td>Content</td><td>{{ contains.length ? contains.join(' and ') : 'measurements only' }} <span class="hint">(found in the files)</span></td></tr>
-      <tr><td>Purpose</td><td>{{ (entry.purpose ?? []).join(', ') }}</td></tr>
+      <tr v-if="entry.purpose?.length"><td>Purpose</td><td>{{ entry.purpose.join(', ') }}</td></tr>
       <tr><td>Sensors</td><td>{{ (entry.sensors ?? []).join(', ') }}</td></tr>
       <tr><td>Setup</td><td>{{ entry.setup }}</td></tr>
       <tr><td>Contact</td><td>{{ entry.contact }}</td></tr>
