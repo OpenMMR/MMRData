@@ -1,5 +1,5 @@
 ---
-doi: 10.5072/zenodo.667232
+doi: 10.5072/zenodo.667304
 title: "Flying honeybee"
 sensors: [mmr]
 group: "Philips Research, Hamburg"
@@ -9,6 +9,6 @@ derivedFrom: 10.5281/zenodo.7664908
 related: [10.5281/zenodo.8009951]
 files: [flyingBee.mmr, flyingBee.processings.h5]
 ---
-A honeybee carrying an MMR marker of about 1.5 mg flies above the coil array. 430 frames at about 40 Hz; poses from the authors' pipeline.
+A honeybee carrying an MMR marker of about 1.5 mg flies above the coil array. 430 frames at about 40 Hz; poses and frequency per frame.
 
 Converted from the authors' public data (CC BY-NC 4.0): see `PROVENANCE.md` in the record for what was taken over, added and changed, and what is not known (among others the scale of the samples and the frame times).

@@ -1,5 +1,5 @@
 ---
-doi: 10.5072/zenodo.667232
+doi: 10.5072/zenodo.667304
 title: "Temperature sensing"
 sensors: [mmr]
 group: "Philips Research, Hamburg"
@@ -9,6 +9,6 @@ derivedFrom: 10.5281/zenodo.7664908
 related: [10.5281/zenodo.8009951]
 files: [temperature.mmr, temperature.processings.h5]
 ---
-The marker of the needle experiment used as temperature sensor: its frequency (about 2.17 kHz) follows the temperature. 220 frames; frequency per frame from the authors' pipeline.
+The marker of the needle experiment used as temperature sensor: its frequency (about 2.17 kHz) follows the temperature. 220 frames; frequency per frame.
 
 Converted from the authors' public data (CC BY-NC 4.0): see `PROVENANCE.md` in the record for what was taken over, added and changed, and what is not known (among others the scale of the samples and the frame times).
