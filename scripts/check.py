@@ -28,6 +28,9 @@ REQUIRED = ["doi", "title", "sensors", "setup", "contact"]
 # Purposes the files do not show; whether a data set holds tracking or sensing is read from the files (contains).
 PURPOSES = {"calibration", "characterisation", "simulation", "benchmark", "test"}
 LICENCES = {"cc-by-4.0": "CC BY 4.0", "cc0-1.0": "CC0 1.0", "cc-by-nc-4.0": "CC BY-NC 4.0"}
+# names of further licences, for citations of linked records (not accepted for entries)
+LICENCE_NAMES = {**LICENCES, "cc-by-sa-4.0": "CC BY-SA 4.0", "cc-by-nd-4.0": "CC BY-ND 4.0",
+                 "cc-by-nc-sa-4.0": "CC BY-NC-SA 4.0", "cc-by-nc-nd-4.0": "CC BY-NC-ND 4.0"}
 HOSTS = {"10.5281": "https://zenodo.org", "10.5072": "https://sandbox.zenodo.org"}
 FORMAT_SUFFIXES = (".mmr", ".h5")
 USER_AGENT = "MMRData-catalogue-check (https://github.com/OpenMMR/MMRData)"
@@ -60,6 +63,17 @@ def fetch_record(doi):
         if e.code not in (301, 302, 404, 410):
             raise
     return host, get_json(f"{host}/api/records/{recid}/versions/latest")
+
+
+def cite(doi):
+    """Creators, title, year and licence of a DOI on Zenodo; only the DOI for other DOIs or when Zenodo fails."""
+    try:
+        _, rec = fetch_record(doi)
+    except Exception:                                              # noqa: BLE001 - a citation without details
+        return {"doi": doi}
+    m = rec.get("metadata", {})
+    return {"doi": doi, "creators": [c.get("name") for c in m.get("creators", [])], "title": m.get("title"),
+            "year": str(m.get("publication_date", ""))[:4], "licence": LICENCE_NAMES.get(licence_id(m), licence_id(m))}
 
 
 def licence_id(meta):
@@ -149,7 +163,12 @@ def check_entry(path, max_bytes):
         "publication_date": m.get("publication_date"), "version": m.get("version"),
         "licence": LICENCES.get(lic, lic), "access": access, "sandbox": host != "https://zenodo.org",
         "files": [{"name": n, "size": s} for n, s, _ in file_entries(rec)],
+        "contributors": [{"name": c.get("name"), "type": c.get("type")} for c in m.get("contributors", [])],
     }
+    # the original of derived data and linked records, for the citation on the entry page
+    for key, dois in (("derivedFrom", [meta.get("derivedFrom")]), ("related", meta.get("related") or [])):
+        cited = [cite(str(d)) for d in dois if d]
+        report[key] = cited[0] if key == "derivedFrom" and cited else (cited if key == "related" else None)
     if access not in ("open", "public"):
         problems.append(f"zenodo: access is {access}, not open")
     if lic not in LICENCES:
