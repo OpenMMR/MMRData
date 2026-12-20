@@ -1,5 +1,5 @@
 ---
-doi: 10.5072/zenodo.667418
+doi: 10.5072/zenodo.668284
 title: "Ring-down after four transmit-receive circuits"
 sensors: [mmr]
 group: "Institute for Biomedical Imaging, Hamburg University of Technology"
