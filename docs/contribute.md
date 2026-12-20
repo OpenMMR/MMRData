@@ -7,8 +7,8 @@ The MMR Data Format is a draft (0.3). Until its release, entries point to test r
 
 ## 1 Deposit the data on Zenodo
 
-- Files in the [MMR Data Format](https://openmmr.github.io/MMRDataFormat/) (`.mmr`, `.processings.h5`,
-  `.coils.h5`), checked with `mmrdataformat validate`.
+- Files in the [MMR Data Format](https://openmmr.github.io/MMRDataFormat/) (`.mmr` for measurements, results and
+  coil systems), checked with `mmrdataformat validate`.
 - Open access under **CC BY 4.0**, **CC0** or **CC BY-NC 4.0**.
 - The format version in the description.
 - Data published in another format: convert them, and deposit the converted files as a record of their own that
@@ -32,7 +32,7 @@ system: IMTE2 bench                # optional: the system, if the files do not n
 setup: 2 × 2 planar array, 25 mm square coils
 contact: name, e-mail
 derivedFrom: 10.5281/zenodo.7654321   # only for converted data: the original
-files: [run1.mmr, run1.processings.h5]  # only if the record holds several data sets: this entry's files
+files: [run1.mmr, run1.results.mmr]  # only if the record holds several data sets: this entry's files
 related: [10.1234/paper]           # papers that use the data
 ---
 What was measured, why, under which conditions, what is known about the sensors, known problems.
