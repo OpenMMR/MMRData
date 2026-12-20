@@ -97,7 +97,23 @@ def setup_view(tree, procs, path):
             col = PURPLE if kind == "estimated" else GREY
             ax.plot(p[:, 0] * 1e3, p[:, 1] * 1e3, color=col, lw=1.6, ls="-" if kind == "estimated" else "--")
             ax.plot(p[-1, 0] * 1e3, p[-1, 1] * 1e3, "o", color=col, ms=4)
-    ax.set_aspect("equal", adjustable="datalim")
+    # Limits: the coils, and the tracks without their outliers (failed frames of a tracking method).
+    lim = [np.array(ax.dataLim.get_points())]
+    coil_lim = np.array([[np.inf, np.inf], [-np.inf, -np.inf]])
+    for line in ax.lines:
+        if line.get_color() == BLUE:
+            xy = np.column_stack(line.get_data())
+            coil_lim = np.array([np.minimum(coil_lim[0], xy.min(0)), np.maximum(coil_lim[1], xy.max(0))])
+    pts = [np.column_stack(l.get_data()) for l in ax.lines if l.get_color() != BLUE]
+    lo, hi = coil_lim
+    if pts:
+        P = np.vstack(pts)
+        lo, hi = np.minimum(lo, np.nanquantile(P, 0.02, axis=0)), np.maximum(hi, np.nanquantile(P, 0.98, axis=0))
+    if np.all(np.isfinite([lo, hi])):
+        m = 0.05 * (hi - lo).max()
+        ax.set_xlim(lo[0] - m, hi[0] + m)
+        ax.set_ylim(lo[1] - m, hi[1] + m)
+    ax.set_aspect("equal", adjustable="box")
     ax.set_xlabel("x / mm")
     ax.set_ylabel("y / mm")
     ax.set_title("setup from above", fontsize=11)
@@ -159,10 +175,17 @@ def sensing(procs, path):
         return False
     fig, ax = figure(10, 6)
     colours = [GREEN, PURPLE, ORANGE, BLUE]
+    by_time = all(np.isfinite(t).all() for _, _, t, _ in series)
+    lo, hi = [], []
     for i, (label, unit, t, v) in enumerate(series[:4]):
-        o = np.argsort(t)
-        ax.plot(t[o], v[o], color=colours[i % 4], lw=1.5, label=f"{label} / {unit}")
-    ax.set_xlabel("time / s")
+        x = t if by_time else np.arange(len(v))           # without recorded times: in frame order
+        o = np.argsort(x)
+        ax.plot(x[o], v[o], color=colours[i % 4], lw=1.2, label=f"{label} / {unit}")
+        lo.append(np.nanquantile(v, 0.02)); hi.append(np.nanquantile(v, 0.98))
+    span = max(hi) - min(lo)
+    if np.isfinite(span) and span > 0:                    # outliers of a method do not hide the course
+        ax.set_ylim(min(lo) - 0.1 * span, max(hi) + 0.1 * span)
+    ax.set_xlabel("time / s" if by_time else "frame")
     if len(series) == 1:
         ax.set_ylabel(f"{series[0][0].split(' of ')[0]} / {series[0][1]}")
     else:
@@ -195,12 +218,21 @@ def previews(files, outdir):
     pictures.append({"file": "setup.svg", "caption": f"Setup from above with the sensors ({name})"})
     if spectrum(tree, outdir / "spectrum.svg"):
         pictures.append({"file": "spectrum.svg", "caption": f"Spectrum of the received signals ({name})"})
-    if sensing(procs, outdir / "sensing.svg"):
+    contains = kinds(tree, procs)
+    if "sensing" in contains and sensing(procs, outdir / "sensing.svg"):
         pictures.append({"file": "sensing.svg", "caption": f"What was sensed over time ({name})"})
+    return pictures, contains
+
+
+def kinds(tree, procs):
+    """What the data set holds: tracking (a sensor track) and/or sensing."""
     contains = []
     if any(kind == "estimated" or len(p) > 1 for _, p, kind in tracks(tree, procs)):
         contains.append("tracking")
+    # Mode estimates over frames count as sensing only in frames meant for sensing: tracking estimates the
+    # frequency on the way.
+    sensing_frames = any(ft.get("@purpose") == "sensing" for ft in (tree["sequence"].get("frameTypes") or {}).values())
     if any(len((p.get("sensing") or {}).get("sensor", [])) > 0 or
-           len(((p.get("modes") or {}).get("estimates") or {}).get("sensor", [])) > 2 for p in procs):
+           (sensing_frames and len(((p.get("modes") or {}).get("estimates") or {}).get("sensor", [])) > 2) for p in procs):
         contains.append("sensing")
-    return pictures, contains
+    return contains
