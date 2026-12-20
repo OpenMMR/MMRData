@@ -1,5 +1,5 @@
 ---
-doi: 10.5072/zenodo.667615
+doi: 10.5072/zenodo.668288
 title: "MMR at 75 robot positions above a 4 × 4 coil array"
 sensors: [mmr]
 group: "Institute for Biomedical Imaging, Hamburg University of Technology"

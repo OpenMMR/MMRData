@@ -4,7 +4,7 @@
 
 Without arguments every entry in datasets/ is checked. For each entry the record is fetched from Zenodo
 (zenodo.org for DOIs 10.5281/..., the sandbox for 10.5072/...), its access and licence are checked, files in the
-MMR Data Format (.mmr, .h5) are downloaded up to the size limit and validated, and what was found is written to
+MMR Data Format (.mmr; .h5 of earlier drafts) are downloaded up to the size limit and validated, and what was found is written to
 generated/<slug>.json. Exit status 1 if any entry has a problem.
 """
 import argparse
@@ -250,7 +250,7 @@ def markdown(reports):
         for c in r.get("files", []):
             if c.get("reason") == "not part of this entry":
                 continue
-            if c.get("checked") and c.get("format") == "mmr-processing":
+            if c.get("checked") and c.get("format") in ("mmr-results", "mmr-coils"):
                 lines.append(f"- `{c['name']}`: {'valid' if c.get('valid') else 'NOT valid'} {c['format']} {c['version']}")
             elif c.get("checked"):
                 sens = ", ".join(f"{k} ({v})" for k, v in (c.get("sensors") or {}).items())
