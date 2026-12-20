@@ -11,6 +11,26 @@ const mb = (s) => (s / 1e6).toFixed(1) + ' MB'
 import { withBase } from 'vitepress'
 const pictures = props.entry.check?.pictures ?? []
 const contains = props.entry.check?.contains ?? []
+// Citation of the record, of its original (derived data) and of linked records.
+const LICENCE_URLS = { 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  'CC BY-NC 4.0': 'https://creativecommons.org/licenses/by-nc/4.0/' }
+const LICENCE_TERMS = { 'CC BY 4.0': 'use, share and adapt, with attribution.',
+  'CC0 1.0': 'no conditions; attribution is good scientific practice.',
+  'CC BY-NC 4.0': 'non-commercial use only, with attribution; the creators may state further terms in the record.' }
+const year = (z.publication_date ?? '').slice(0, 4)
+const doiLink = (d) => (String(d).startsWith('10.5072/') ? (z.url ?? '') : `https://doi.org/${d}`)
+const citation = (c) => `${(c.creators ?? []).join('; ')} (${c.year}). ${c.title}. Zenodo. ${doiLink(c.doi)}`
+const own = { creators: z.creators ?? [], year, title: z.title ?? props.entry.title, doi: props.entry.doi }
+const derived = props.entry.check?.derivedFrom
+const related = props.entry.check?.related ?? []
+const bibtex = (key, c) => `@dataset{${key},
+  author    = {${(c.creators ?? []).join(' and ')}},
+  title     = {${c.title}},
+  year      = {${c.year}},
+  publisher = {Zenodo},
+  doi       = {${c.doi}}
+}`
+const bib = [bibtex(props.entry.slug, own), derived?.title ? bibtex(props.entry.slug + '-original', derived) : ''].filter(Boolean).join('\n\n')
 const first = files.find((f) => f.checked && f.format === 'mmr-measurement')?.name ?? 'run1.mmr'
 </script>
 
@@ -40,6 +60,23 @@ const first = files.find((f) => f.checked && f.format === 'mmr-measurement')?.na
       <tr v-if="z.url"><td>Download</td><td><a :href="z.url">Zenodo record</a></td></tr>
     </tbody>
   </table>
+
+  <h2>How to cite</h2>
+  <p>The data set:</p>
+  <p class="cite">{{ citation(own) }}</p>
+  <p v-if="z.sandbox" class="hint">A test record in the Zenodo sandbox: its DOI does not resolve.</p>
+  <template v-if="derived">
+    <p>It is derived from the following data, which should be cited as well:</p>
+    <p class="cite">{{ derived.title ? citation(derived) : doiLink(derived.doi) }}</p>
+  </template>
+  <template v-if="related.length">
+    <p>Related:</p>
+    <p v-for="r in related" :key="r.doi" class="cite">{{ r.title ? citation(r) : doiLink(r.doi) }}</p>
+  </template>
+  <p v-if="z.licence">
+    Licence: <a :href="LICENCE_URLS[z.licence]">{{ z.licence }}</a>: {{ LICENCE_TERMS[z.licence] }}
+  </p>
+  <details class="bibtex"><summary>BibTeX</summary><pre>{{ bib }}</pre></details>
 
   <h2>Files</h2>
   <p v-if="!entry.check">Not checked yet.</p>

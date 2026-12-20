@@ -46,3 +46,5 @@
 .wide-page .VPDoc .container, .wide-page .VPDoc .content-container { max-width: 1180px !important; }
 .wide-page .VPDoc .content { max-width: none !important; }
 .ds-list .nowrap { white-space: nowrap; }
+.cite { border-left: 3px solid var(--vp-c-brand-1); padding: 4px 12px; background: var(--vp-c-bg-soft); font-size: 14px; }
+.bibtex pre { font-size: 12px; background: var(--vp-c-bg-soft); padding: 10px; border-radius: 6px; overflow-x: auto; }
