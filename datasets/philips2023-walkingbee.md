@@ -1,5 +1,5 @@
 ---
-doi: 10.5072/zenodo.667232
+doi: 10.5072/zenodo.667304
 title: "Walking honeybee"
 sensors: [mmr]
 group: "Philips Research, Hamburg"
@@ -9,6 +9,6 @@ derivedFrom: 10.5281/zenodo.7664908
 related: [10.5281/zenodo.8009951]
 files: [walkingBee.mmr, walkingBee.processings.h5]
 ---
-A honeybee carrying an MMR marker walks upside down below a lid about 20 cm above the coil array. 2979 frames; poses from the authors' pipeline.
+A honeybee carrying an MMR marker walks upside down below a lid about 20 cm above the coil array. 2979 frames; poses and frequency per frame.
 
 Converted from the authors' public data (CC BY-NC 4.0): see `PROVENANCE.md` in the record for what was taken over, added and changed, and what is not known (among others the scale of the samples and the frame times).
