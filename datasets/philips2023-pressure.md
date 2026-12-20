@@ -1,5 +1,5 @@
 ---
-doi: 10.5072/zenodo.667232
+doi: 10.5072/zenodo.667304
 title: "Pressure sensing with a reference sensor"
 sensors: [mmr]
 group: "Philips Research, Hamburg"
@@ -9,6 +9,6 @@ derivedFrom: 10.5281/zenodo.7664908
 related: [10.5281/zenodo.8009951]
 files: [pressure.mmr, pressure.processings.h5]
 ---
-A sealed pressure sensor with two oscillating spheres (1.8 mm long, about 70 mm above the array); pressure changed by hand with a syringe, measured also by a commercial sensor (auxiliary channel referencePressure). The sensor's line at 3.85 to 3.98 kHz follows the pressure (paper: 0.34 Hz/mbar). 500 frames; the authors' frequency procedure finds this line in only part of the frames.
+A sealed pressure sensor with two oscillating spheres (1.8 mm long, about 70 mm above the array); pressure changed by hand with a syringe, measured also by a commercial sensor (auxiliary channel referencePressure). The sensor's line at 3.85 to 3.98 kHz follows the pressure (paper: 0.34 Hz/mbar). 500 frames; frequency per frame, following the reference pressure (correlation 0.997).
 
 Converted from the authors' public data (CC BY-NC 4.0): see `PROVENANCE.md` in the record for what was taken over, added and changed, and what is not known (among others the scale of the samples and the frame times).
