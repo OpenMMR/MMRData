@@ -17,13 +17,14 @@ from style.sketch import BLUE, GREEN, GREY, INK, ORANGE, PURPLE, RED, plt
 LIGHT = dict(scale=0.5, length=180, randomness=1.5)            # data stay readable: little wobble
 
 
-def figure(w_cm, h_cm):
+def figure(w_cm, h_cm, rows=1):
     plt.xkcd(**LIGHT)
     plt.rcParams.update({"font.family": "Kalam", "font.size": 10, "path.effects": [], "svg.fonttype": "path",
                          "svg.hashsalt": "mmrdata", "lines.solid_capstyle": "round"})
-    fig, ax = plt.subplots(figsize=(w_cm / 2.54, h_cm / 2.54))
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
+    fig, ax = plt.subplots(rows, 1, figsize=(w_cm / 2.54, h_cm / 2.54))
+    for a in np.atleast_1d(ax):
+        for s in ("top", "right"):
+            a.spines[s].set_visible(False)
     return fig, ax
 
 
@@ -153,6 +154,101 @@ def spectrum(tree, path, max_frames=50):
     return True
 
 
+def stored_segments(tree):
+    """Frame type, its first frame's row and the segments of that frame type as (start s, end s, tx, rx, first
+    stored sample, stored samples) for the frame type of the first recorded frame; None without data."""
+    rx = tree.get("rx", {})
+    frames = rx.get("frames") or {}
+    if not len(frames.get("frameType", [])):
+        return None
+    ft, row = str(frames["frameType"][0]), int(frames["row"][0])
+    fs = float(rx["samplingFrequency_Hz"])
+    seg = tree["sequence"]["frameTypes"][ft]["segments"]
+    out, t, k = [], 0.0, 0
+    for n, tx, r in zip(seg["samples"], seg["tx"], seg["rx"]):
+        n = int(n)
+        stored = str(r) != "off"
+        out.append((t, t + n / fs, bool(tx), str(r), k if stored else None, n if stored else 0))
+        t += n / fs
+        k += n if stored else 0
+    return ft, row, fs, out
+
+
+def envelope(t, y, bins=1200):
+    """Minimum and maximum of y in bins over t, for drawing long signals."""
+    if len(y) <= 2 * bins:
+        return t, y, y
+    edges = np.linspace(0, len(y), bins + 1).astype(int)
+    lo = np.array([y[a:b].min() for a, b in zip(edges[:-1], edges[1:])])
+    hi = np.array([y[a:b].max() for a, b in zip(edges[:-1], edges[1:])])
+    return t[edges[:-1]], lo, hi
+
+
+def signal(tree, path):
+    """One frame over time with its transmit, switching and receive windows, and, where samples before the
+    reception are stored, a zoom on the end of the transmission and the start of the reception; False without
+    data."""
+    s = stored_segments(tree)
+    if s is None:
+        return False
+    ft, row, fs, segs = s
+    x = np.asarray(tree["rx"]["data"][ft][row], float)                 # (C, S) of that frame
+    scale = np.asarray(tree["rx"].get("dataScale_V", np.ones(x.shape[0])), float)
+    volts = bool(np.all(np.isfinite(scale)))
+    if volts:
+        x = x * scale[:, None]
+    rec = [g for g in segs if g[3] == "record" and g[5] > 0]
+    if not rec:
+        return False
+    # the channel with the strongest received signal
+    ch = int(np.argmax([np.std(np.concatenate([x[c, g[4]:g[4] + g[5]] for g in rec])) for c in range(x.shape[0])]))
+    y = x[ch] - np.median(x[ch, rec[-1][4]:rec[-1][4] + rec[-1][5]])
+    amp = np.max(np.abs(y)) if volts else 1.0
+    unit, f = ("a.u.", 1.0 / max(np.max(np.abs(y)), 1e-300)) if not volts else \
+              (("mV", 1e3) if amp < 1 else ("V", 1.0))
+    t = np.full(len(y), np.nan)
+    for g in segs:
+        if g[4] is not None:
+            t[g[4]:g[4] + g[5]] = g[0] + np.arange(g[5]) / fs
+    # a segment without transmission between a transmission and the last segment is the switching window
+    last_tx = max((i for i, g in enumerate(segs) if g[2]), default=None)
+    kind = ["transmit" if g[2] else
+            "switch" if last_tx is not None and last_tx < i < len(segs) - 1 else "receive" for i, g in enumerate(segs)]
+    # zoom: the end of the last transmission and the start of the reception after it
+    zoom = None
+    if last_tx is not None and last_tx < len(segs) - 1 and segs[-1][5] > 0 and any(g[5] > 0 for g in segs[:-1]):
+        t_tx, t_rx = segs[last_tx][1], segs[-1][0]
+        L = max(t_rx - t_tx, 0.01)
+        zoom = (t_tx - 0.15 * L, t_rx + L)
+    fig, axes = figure(10, 9 if zoom else 5.5, 2 if zoom else 1)
+    axes = np.atleast_1d(axes)
+    colour = {"transmit": ORANGE, "switch": GREY, "receive": BLUE}
+    for ax, (a, b), ms in zip(axes, [(segs[0][0], segs[-1][1]), zoom], [False, True]):
+        k = 1e3 if ms else 1.0
+        for g, kd in zip(segs, kind):
+            lo_, hi_ = max(g[0], a), min(g[1], b)
+            if hi_ <= lo_:
+                continue
+            ax.axvspan(lo_ * k, hi_ * k, color=colour[kd], alpha=0.12, lw=0)
+            if hi_ - lo_ > 0.1 * (b - a):                   # narrow windows stay unlabelled
+                ax.annotate(kd, ((lo_ + hi_) / 2 * k, 1.0), xycoords=("data", "axes fraction"), ha="center",
+                            va="bottom", fontsize=8, color=colour[kd])
+        sel = np.isfinite(t) & (t >= a) & (t <= b)
+        tt, lo, hi = envelope(t[sel] * k, y[sel] * f)
+        if lo is hi:
+            ax.plot(tt, lo, color=PURPLE, lw=0.8)
+        else:
+            ax.fill_between(tt, lo, hi, color=PURPLE, lw=0.4)
+        ax.set_xlim(a * k, b * k)
+        ax.set_ylabel(f"signal / {unit}")
+    axes[0].set_xlabel("time in the frame / s")
+    if zoom:
+        axes[1].set_xlabel("time / ms: end of transmission, start of reception")
+    fig.tight_layout(h_pad=1.2)
+    save(fig, path)
+    return True
+
+
 def sensing(procs, path):
     """The measurands over time, or else the natural frequencies of the modes; False if there is neither."""
     series = []
@@ -216,6 +312,8 @@ def previews(files, outdir):
     pictures = []
     setup_view(tree, procs, outdir / "setup.svg")
     pictures.append({"file": "setup.svg", "caption": f"Setup from above with the sensors ({name})"})
+    if signal(tree, outdir / "signal.svg"):
+        pictures.append({"file": "signal.svg", "caption": f"One frame over time ({name})"})
     if spectrum(tree, outdir / "spectrum.svg"):
         pictures.append({"file": "spectrum.svg", "caption": f"Spectrum of the received signals ({name})"})
     contains = kinds(tree, procs)
