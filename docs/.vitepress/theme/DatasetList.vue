@@ -16,12 +16,15 @@ onMounted(() => {
 })
 watch(view, (v) => localStorage.setItem('mmrdata-view', v))
 
-// The picture of an entry: the course of what was sensed for pure sensing data, else the setup with the tracks.
+// The picture of an entry: the course of what was sensed for pure sensing data, the setup with the tracks for
+// tracking data, and a frame over time for data with neither (ring-downs, characterisation).
 const thumb = (e) => {
   const pics = e.check?.pictures ?? []
   const c = e.check?.contains ?? []
-  const sensing = c.includes('sensing') && !c.includes('tracking') ? pics.find((p) => p.file === 'sensing.svg') : null
-  return (sensing ?? pics[0])?.file
+  const pick = (f) => pics.find((p) => p.file === f)
+  const first = c.includes('sensing') && !c.includes('tracking') ? pick('sensing.svg') :
+                c.length === 0 ? pick('signal.svg') : null
+  return (first ?? pics[0])?.file
 }
 const kind = (e) => { const c = e.check?.contains ?? []; return c.length === 2 ? 'tracking and sensing' : c.length ? c[0] : 'measurements' }
 const files = (e) => (e.check?.files ?? []).filter((f) => f.checked && f.format === 'mmr-measurement')
