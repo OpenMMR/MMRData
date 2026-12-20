@@ -70,9 +70,18 @@ def tracks(tree, procs):
         r = rows(est, len(est["sensor"]))
         for name in np.unique(r["sensor"]):
             sel = r["sensor"] == name
-            order = np.argsort(r["time_s"][sel])
+            t = r["time_s"][sel]
+            order = np.argsort(t) if np.all(np.isfinite(t)) else np.argsort(r["frame"][sel], kind="stable")
             out.append((str(name), r["position_m"][sel][order].reshape(-1, 3), "estimated"))
     return out
+
+
+def static_positions(p):
+    """True if a track holds still at a few positions and jumps between them (e.g. a robot grid): its largest
+    steps are far larger than its typical step. Such tracks are drawn as points, not as a line."""
+    step = np.linalg.norm(np.diff(p, axis=0), axis=1)
+    step = step[np.isfinite(step)]
+    return len(step) > 10 and np.quantile(step, 0.99) > 50 * max(np.median(step), 1e-9)
 
 
 def setup_view(tree, procs, path):
@@ -94,6 +103,9 @@ def setup_view(tree, procs, path):
         if len(p) == 1:
             ax.plot(p[0, 0] * 1e3, p[0, 1] * 1e3, "o", color=RED, ms=7, mec=INK, mew=1.2)
             ax.annotate(name, (p[0, 0] * 1e3, p[0, 1] * 1e3), xytext=(6, 6), textcoords="offset points", fontsize=9)
+        elif static_positions(p):
+            col = PURPLE if kind == "estimated" else GREY
+            ax.plot(p[:, 0] * 1e3, p[:, 1] * 1e3, "o", color=col, ms=2.5, alpha=0.6, mew=0)
         else:
             col = PURPLE if kind == "estimated" else GREY
             ax.plot(p[:, 0] * 1e3, p[:, 1] * 1e3, color=col, lw=1.6, ls="-" if kind == "estimated" else "--")
