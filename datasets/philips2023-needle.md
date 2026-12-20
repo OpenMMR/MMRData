@@ -1,5 +1,5 @@
 ---
-doi: 10.5072/zenodo.667232
+doi: 10.5072/zenodo.667304
 title: "Needle navigation"
 sensors: [mmr]
 group: "Philips Research, Hamburg"
@@ -9,6 +9,6 @@ derivedFrom: 10.5281/zenodo.7664908
 related: [10.5281/zenodo.8009951]
 files: [needle.mmr, needle.processings.h5]
 ---
-A curved biopsy needle carrying a miniature magneto-mechanical resonator (suspended sphere 0.5 mm, housing 0.8 mm × 1.9 mm, about 2.2 kHz) is navigated in a gelatin phantom about 140 mm above the coil array. 600 frames; poses from the authors' pipeline.
+A curved biopsy needle carrying a miniature magneto-mechanical resonator (suspended sphere 0.5 mm, housing 0.8 mm × 1.9 mm, about 2.2 kHz) is navigated in a gelatin phantom about 140 mm above the coil array. 600 frames; poses and frequency per frame.
 
 Converted from the authors' public data (CC BY-NC 4.0): see `PROVENANCE.md` in the record for what was taken over, added and changed, and what is not known (among others the scale of the samples and the frame times).
