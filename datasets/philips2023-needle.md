@@ -1,7 +1,8 @@
 ---
 doi: 10.5072/zenodo.667232
-title: "Needle navigation with a miniature MMR (Philips, Gleich et al. 2023)"
+title: "Needle navigation"
 sensors: [mmr]
+group: "Philips Research, Hamburg"
 setup: "Philips 4 × 4 array of flat spiral coils (15 turns, 140 mm pitch) that transmit and receive"
 contact: "OpenMMR (conversion), https://github.com/OpenMMR/MMRData/issues; data: Philips Research (Gleich et al.)"
 derivedFrom: 10.5281/zenodo.7664908

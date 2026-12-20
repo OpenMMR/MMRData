@@ -48,3 +48,6 @@
 .ds-list .nowrap { white-space: nowrap; }
 .cite { border-left: 3px solid var(--vp-c-brand-1); padding: 4px 12px; background: var(--vp-c-bg-soft); font-size: 14px; }
 .bibtex pre { font-size: 12px; background: var(--vp-c-bg-soft); padding: 10px; border-radius: 6px; overflow-x: auto; }
+.ds-list .sub { font-size: 12px; color: var(--vp-c-text-2); margin-top: 2px; }
+.vp-doc .ds-list tr.family td { background: var(--vp-c-bg-soft); font-size: 13px; font-weight: 600; color: var(--vp-c-text-2); padding: 6px 10px; }
+.card-meta { font-size: 13px; color: var(--vp-c-text-2); margin: -2px 0 6px; }

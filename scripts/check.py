@@ -24,7 +24,7 @@ import mmrdataformat as mdf
 from previews import previews
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIRED = ["doi", "title", "sensors", "setup", "contact"]
+REQUIRED = ["doi", "title", "sensors", "group", "setup", "contact"]
 # Purposes the files do not show; whether a data set holds tracking or sensing is read from the files (contains).
 PURPOSES = {"calibration", "characterisation", "simulation", "benchmark", "test"}
 LICENCES = {"cc-by-4.0": "CC BY 4.0", "cc0-1.0": "CC0 1.0", "cc-by-nc-4.0": "CC BY-NC 4.0"}
@@ -104,6 +104,9 @@ def summarize(path):
     with h5py.File(path, "r") as f:
         out["format"], out["version"] = text(f.attrs.get("format", "")), text(f.attrs.get("version", ""))
         if out["format"] == "mmr-measurement":
+            # the measurement system: /measurement/system, else the name of the setup
+            sysname = text(f["measurement/system"][()]) if "measurement/system" in f else ""
+            out["system"] = sysname or text(f["setup"].attrs.get("name", "")) if "setup" in f else sysname
             sensors = f.get("scene/sensors")
             out["sensors"] = {}
             for name in (sensors.keys() if sensors is not None else []):
@@ -213,6 +216,8 @@ def check_entry(path, max_bytes):
             problems.append(f"files: {c['name']} is not valid: " + "; ".join(c.get("problems", [])[:3]))
     found = sorted({p for c in checked for p in (c.get("sensors") or {}).values() if p})
     report["profiles"] = found
+    systems = sorted({c["system"] for c in checked if c.get("system")})
+    report["system"] = meta.get("system") or ", ".join(systems)
     claimed = sorted(set(meta.get("sensors") or []))
     if found and claimed != found:
         problems.append(f"entry: sensors {claimed} differ from the profiles in the files {found}")

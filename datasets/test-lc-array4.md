@@ -1,8 +1,10 @@
 ---
 doi: 10.5072/zenodo.667220
-title: "MMR Data Format example: lc-array4 (test record)"
+title: "LC example"
 purpose: [test]
 sensors: [lc]
+group: "OpenMMR (format examples)"
+system: "2 × 2 example array"
 setup: "2 × 2 planar array of 25 mm square coils that transmit and receive"
 contact: "OpenMMR, https://github.com/OpenMMR/MMRData/issues"
 ---

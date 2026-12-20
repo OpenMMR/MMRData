@@ -27,12 +27,15 @@ const kind = (e) => { const c = e.check?.contains ?? []; return c.length === 2 ?
 const files = (e) => (e.check?.files ?? []).filter((f) => f.checked && f.format === 'mmr-measurement')
 const frames = (e) => files(e).reduce((n, f) => n + (f.frames ?? 0), 0)
 const rate = (e) => { const f = files(e)[0]?.samplingFrequency_Hz; return f ? `${(f / 1e3).toFixed(f < 1e4 ? 1 : 0)} kHz` : '' }
+// year of the data: of the original for derived data, else of the record
+const yearOf = (e) => (e.check?.derivedFrom?.year || (e.check?.zenodo?.publication_date ?? '').slice(0, 4))
+const sub = (e) => [...(e.sensors ?? []), kind(e), ...(e.purpose ?? []), rate(e)].filter(Boolean).join(' · ')
 const kinds = [...new Set(data.map(kind))].sort()
 const profiles = [...new Set(data.flatMap((e) => e.sensors ?? []))].sort()
 const purposes = [...new Set(data.flatMap((e) => e.purpose ?? []))].sort()
 
 // Search: every word must occur in the entry (title, description, setup, contact, sensors, content, creators, DOI).
-const haystack = (e) => [e.title, e.text, e.setup, e.contact, e.doi, kind(e), ...(e.sensors ?? []), ...(e.purpose ?? []),
+const haystack = (e) => [e.title, e.text, e.group, e.check?.system, e.setup, e.contact, e.doi, kind(e), yearOf(e), ...(e.sensors ?? []), ...(e.purpose ?? []),
   ...(e.check?.zenodo?.creators ?? []), e.check?.zenodo?.licence].join(' ').toLowerCase()
 const shown = computed(() => {
   const words = query.value.toLowerCase().split(/\s+/).filter(Boolean)
@@ -42,6 +45,18 @@ const shown = computed(() => {
     (!content.value || kind(e) === content.value) &&
     words.every((w) => haystack(e).includes(w)))
 })
+// Entries of the same record form a family, shown under one heading line in the table.
+const families = computed(() => {
+  const out = []
+  for (const e of shown.value) {
+    let f = out.find((x) => x.doi === e.doi)
+    if (!f) { f = { doi: e.doi, entries: [] }; out.push(f) }
+    f.entries.push(e)
+  }
+  return out
+})
+const familySize = (doi) => data.filter((e) => e.doi === doi).length
+const familyLabel = (f) => `${f.entries[0].check?.zenodo?.title ?? f.doi} · ${familySize(f.doi)} data sets`
 const status = (e) => !e.check ? ['', 'not checked yet'] :
   e.check.problems?.length ? ['badge-bad', 'problems found'] :
   e.check.zenodo?.sandbox ? ['badge-test', 'test record'] : ['badge-ok', 'valid']
@@ -76,6 +91,7 @@ const status = (e) => !e.check ? ['', 'not checked yet'] :
       <a v-for="e in shown" :key="e.slug" class="card" :href="withBase(`/datasets/${e.slug}`)">
         <img v-if="thumb(e)" :src="withBase(`/previews/${e.slug}/${thumb(e)}`)" alt="" />
         <div class="card-title">{{ e.title }}</div>
+        <div class="card-meta">{{ [e.group, yearOf(e)].filter(Boolean).join(' · ') }}</div>
         <div class="chips">
           <span v-for="p in e.sensors ?? []" :key="p" class="chip">{{ p }}</span>
           <span class="chip">{{ kind(e) }}</span>
@@ -88,16 +104,17 @@ const status = (e) => !e.check ? ['', 'not checked yet'] :
 
     <table v-else class="ds-list">
       <thead>
-        <tr><th></th><th>Data set</th><th>Sensors</th><th>Content</th><th>Frames</th><th>Sampling</th><th>Licence</th><th>Check</th></tr>
+        <tr><th></th><th>Data set</th><th>Group</th><th>System</th><th>Year</th><th>Frames</th><th>Licence</th><th>Check</th></tr>
       </thead>
-      <tbody>
-        <tr v-for="e in shown" :key="e.slug">
+      <tbody v-for="f in families" :key="f.doi">
+        <tr v-if="familySize(f.doi) > 1" class="family"><td colspan="8">{{ familyLabel(f) }}</td></tr>
+        <tr v-for="e in f.entries" :key="e.slug">
           <td class="thumb"><a :href="withBase(`/datasets/${e.slug}`)"><img v-if="thumb(e)" :src="withBase(`/previews/${e.slug}/${thumb(e)}`)" alt="" /></a></td>
-          <td><a :href="withBase(`/datasets/${e.slug}`)">{{ e.title }}</a></td>
-          <td>{{ (e.sensors ?? []).join(', ') }}</td>
-          <td>{{ kind(e) }}<span v-if="e.purpose?.length"><br />{{ e.purpose.join(', ') }}</span></td>
+          <td><a :href="withBase(`/datasets/${e.slug}`)">{{ e.title }}</a><div class="sub">{{ sub(e) }}</div></td>
+          <td>{{ e.group }}</td>
+          <td>{{ e.check?.system }}</td>
+          <td class="num">{{ yearOf(e) }}</td>
           <td class="num">{{ frames(e) || '' }}</td>
-          <td class="num">{{ rate(e) }}</td>
           <td class="nowrap">{{ e.check?.zenodo?.licence ?? '' }}</td>
           <td class="nowrap" :class="status(e)[0]">{{ status(e)[1] }}</td>
         </tr>
