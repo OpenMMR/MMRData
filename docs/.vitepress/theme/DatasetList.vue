@@ -6,6 +6,13 @@ import { data } from '../../datasets.data.js'
 const profile = ref('')
 const purpose = ref('')
 const content = ref('')
+// The card picture: the course of what was sensed for pure sensing data, else the setup with the tracks.
+const thumb = (e) => {
+  const pics = e.check?.pictures ?? []
+  const c = e.check?.contains ?? []
+  const sensing = c.includes('sensing') && !c.includes('tracking') ? pics.find((p) => p.file === 'sensing.svg') : null
+  return (sensing ?? pics[0])?.file
+}
 const kind = (e) => { const c = e.check?.contains ?? []; return c.length === 2 ? 'tracking and sensing' : c.length ? c[0] : 'measurements' }
 const kinds = [...new Set(data.map(kind))].sort()
 const profiles = [...new Set(data.flatMap((e) => e.sensors ?? []))].sort()
@@ -35,7 +42,7 @@ const status = (e) => !e.check ? ['', 'not checked yet'] :
     </p>
     <div class="cards">
       <a v-for="e in shown" :key="e.slug" class="card" :href="withBase(`/datasets/${e.slug}`)">
-        <img v-if="e.check?.pictures?.length" :src="withBase(`/previews/${e.slug}/${e.check.pictures[0].file}`)" alt="" />
+        <img v-if="thumb(e)" :src="withBase(`/previews/${e.slug}/${thumb(e)}`)" alt="" />
         <div class="card-title">{{ e.title }}</div>
         <div class="chips">
           <span v-for="p in e.sensors ?? []" :key="p" class="chip">{{ p }}</span>
