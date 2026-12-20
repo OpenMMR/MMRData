@@ -56,7 +56,21 @@ const families = computed(() => {
   return out
 })
 const familySize = (doi) => data.filter((e) => e.doi === doi).length
-const familyLabel = (f) => `${f.entries[0].check?.zenodo?.title ?? f.doi} · ${familySize(f.doi)} data sets`
+// Heading of a record: its title without "in the MMR Data Format", the source it is derived from, the year and the
+// number of data sets, e.g. "Philips MMR tracking and sensing data · derived from Gleich et al. 2023 · 5 data sets".
+const familyLabel = (f) => {
+  const t = f.entries[0].check?.zenodo?.title ?? f.doi
+  const m = t.match(/^(.*?)(?:,? in the MMR Data Format)?(?: \(derived from ([^)]*)\))?$/)
+  const n = familySize(f.doi)
+  return [m?.[1] || t, m?.[2] ? `derived from ${m[2]}` : yearOf(f.entries[0]), `${n} data set${n > 1 ? 's' : ''}`]
+    .filter(Boolean).join(' · ')
+}
+// Records fold like an accordion; a search shows all of them open.
+const folded = ref(new Set())
+const isOpen = (doi) => query.value.trim() !== '' || !folded.value.has(doi)
+const toggle = (doi) => { const s = new Set(folded.value); s.has(doi) ? s.delete(doi) : s.add(doi); folded.value = s }
+const allOpen = computed(() => families.value.every((f) => !folded.value.has(f.doi)))
+const toggleAll = () => { folded.value = allOpen.value ? new Set(families.value.map((f) => f.doi)) : new Set() }
 const status = (e) => !e.check ? ['', 'not checked yet'] :
   e.check.problems?.length ? ['badge-bad', 'problems found'] :
   e.check.zenodo?.sandbox ? ['badge-test', 'test record'] : ['badge-ok', 'valid']
@@ -73,6 +87,7 @@ const status = (e) => !e.check ? ['', 'not checked yet'] :
       <div class="views">
         <button :class="{ active: view === 'cards' }" @click="view = 'cards'">Cards</button>
         <button :class="{ active: view === 'table' }" @click="view = 'table'">Table</button>
+        <button v-if="view === 'table'" class="fold-all" @click="toggleAll">{{ allOpen ? 'Fold all' : 'Unfold all' }}</button>
       </div>
     </div>
     <p class="filters">
@@ -107,8 +122,10 @@ const status = (e) => !e.check ? ['', 'not checked yet'] :
         <tr><th></th><th>Data set</th><th>Group</th><th>System</th><th>Year</th><th>Frames</th><th>Licence</th><th>Check</th></tr>
       </thead>
       <tbody v-for="f in families" :key="f.doi">
-        <tr v-if="familySize(f.doi) > 1" class="family"><td colspan="8">{{ familyLabel(f) }}</td></tr>
-        <tr v-for="e in f.entries" :key="e.slug">
+        <tr class="family" :class="{ folded: !isOpen(f.doi) }" @click="toggle(f.doi)">
+          <td colspan="8"><span class="fold">{{ isOpen(f.doi) ? '▾' : '▸' }}</span>{{ familyLabel(f) }}</td>
+        </tr>
+        <tr v-for="e in f.entries" v-show="isOpen(f.doi)" :key="e.slug">
           <td class="thumb"><a :href="withBase(`/datasets/${e.slug}`)"><img v-if="thumb(e)" :src="withBase(`/previews/${e.slug}/${thumb(e)}`)" alt="" /></a></td>
           <td><a :href="withBase(`/datasets/${e.slug}`)">{{ e.title }}</a><div class="sub">{{ sub(e) }}</div></td>
           <td>{{ e.group }}</td>
