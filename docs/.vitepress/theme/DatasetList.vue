@@ -37,8 +37,10 @@ const status = (e) => !e.check ? ['', 'not checked yet'] :
       <select v-model="profile"><option value="">all</option><option v-for="p in profiles" :key="p">{{ p }}</option></select>
       · Content
       <select v-model="content"><option value="">all</option><option v-for="k in kinds" :key="k">{{ k }}</option></select>
-      · Purpose
-      <select v-model="purpose"><option value="">all</option><option v-for="p in purposes" :key="p">{{ p }}</option></select>
+      <template v-if="purposes.length">
+        · Purpose
+        <select v-model="purpose"><option value="">all</option><option v-for="p in purposes" :key="p">{{ p }}</option></select>
+      </template>
     </p>
     <div class="cards">
       <a v-for="e in shown" :key="e.slug" class="card" :href="withBase(`/datasets/${e.slug}`)">
@@ -47,6 +49,7 @@ const status = (e) => !e.check ? ['', 'not checked yet'] :
         <div class="chips">
           <span v-for="p in e.sensors ?? []" :key="p" class="chip">{{ p }}</span>
           <span class="chip">{{ kind(e) }}</span>
+          <span v-for="p in e.purpose ?? []" :key="p" class="chip">{{ p }}</span>
           <span v-if="e.check?.zenodo?.licence" class="chip">{{ e.check.zenodo.licence }}</span>
         </div>
         <div :class="status(e)[0]" class="card-status">{{ status(e)[1] }}</div>
