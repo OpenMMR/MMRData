@@ -1,5 +1,5 @@
 ---
-doi: 10.5072/zenodo.667304
+doi: 10.5072/zenodo.668282
 title: "Pressure sensing with a reference sensor"
 sensors: [mmr]
 group: "Philips Research, Hamburg"
@@ -7,7 +7,7 @@ setup: "Philips 4 × 4 array of flat spiral coils (15 turns, 140 mm pitch) that 
 contact: "OpenMMR (conversion), https://github.com/OpenMMR/MMRData/issues; data: Philips Research (Gleich et al.)"
 derivedFrom: 10.5281/zenodo.7664908
 related: [10.5281/zenodo.8009951]
-files: [pressure.mmr, pressure.processings.h5]
+files: [pressure.mmr, pressure.results.mmr]
 ---
 A sealed pressure sensor with two oscillating spheres (1.8 mm long, about 70 mm above the array); pressure changed by hand with a syringe, measured also by a commercial sensor (auxiliary channel referencePressure). The sensor's line at 3.85 to 3.98 kHz follows the pressure (paper: 0.34 Hz/mbar). 500 frames; frequency per frame, following the reference pressure (correlation 0.997).
 

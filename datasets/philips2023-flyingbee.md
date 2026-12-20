@@ -1,5 +1,5 @@
 ---
-doi: 10.5072/zenodo.667304
+doi: 10.5072/zenodo.668282
 title: "Flying honeybee"
 sensors: [mmr]
 group: "Philips Research, Hamburg"
@@ -7,7 +7,7 @@ setup: "Philips 4 × 4 array of flat spiral coils (15 turns, 140 mm pitch) that 
 contact: "OpenMMR (conversion), https://github.com/OpenMMR/MMRData/issues; data: Philips Research (Gleich et al.)"
 derivedFrom: 10.5281/zenodo.7664908
 related: [10.5281/zenodo.8009951]
-files: [flyingBee.mmr, flyingBee.processings.h5]
+files: [flyingBee.mmr, flyingBee.results.mmr]
 ---
 A honeybee carrying an MMR marker of about 1.5 mg flies above the coil array. 430 frames at about 40 Hz; poses and frequency per frame.
 
