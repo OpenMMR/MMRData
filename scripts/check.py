@@ -198,6 +198,17 @@ def check_entry(path, max_bytes):
     return report
 
 
+def finite(x):
+    """x with every non-finite number as None: JSON has no NaN (the site's parser rejects it)."""
+    if isinstance(x, dict):
+        return {k: finite(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [finite(v) for v in x]
+    if isinstance(x, float) and not np.isfinite(x):
+        return None
+    return x
+
+
 def markdown(reports):
     lines = ["## Catalogue check", ""]
     for r in reports:
@@ -240,7 +251,7 @@ def main(argv=None):
     reports = []
     for p in paths:
         r = check_entry(p, args.max_download_mb * 1e6)
-        (out / f"{r['slug']}.json").write_text(json.dumps(r, indent=2, default=str), encoding="utf-8")
+        (out / f"{r['slug']}.json").write_text(json.dumps(finite(r), indent=2, default=str), encoding="utf-8")
         reports.append(r)
         print(f"{r['slug']}: {'ok' if not r['problems'] else '; '.join(r['problems'])}")
     md = markdown(reports)
