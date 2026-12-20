@@ -210,7 +210,11 @@ def markdown(reports):
             lines.append(f"- Zenodo{' sandbox' if z.get('sandbox') else ''}: [{z.get('title')}]({z.get('url')}), "
                          f"{z.get('licence')}, {z.get('access')}")
         for c in r.get("files", []):
-            if c.get("checked"):
+            if c.get("reason") == "not part of this entry":
+                continue
+            if c.get("checked") and c.get("format") == "mmr-processing":
+                lines.append(f"- `{c['name']}`: {'valid' if c.get('valid') else 'NOT valid'} {c['format']} {c['version']}")
+            elif c.get("checked"):
                 sens = ", ".join(f"{k} ({v})" for k, v in (c.get("sensors") or {}).items())
                 lines.append(f"- `{c['name']}`: {'valid' if c.get('valid') else 'NOT valid'} "
                              f"{c.get('format', '')} {c.get('version', '')}; frames {c.get('frames', '–')}, "
