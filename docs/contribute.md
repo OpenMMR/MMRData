@@ -1,7 +1,7 @@
 # Contribute a data set
 
 ::: warning Preview
-The MMR Data Format is a draft (0.3). Until its release, entries point to test records in the
+The MMR Data Format is a draft (0.2). Until its release, entries point to test records in the
 [Zenodo sandbox](https://sandbox.zenodo.org) and are marked as tests.
 :::
 

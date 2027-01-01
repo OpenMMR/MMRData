@@ -250,7 +250,7 @@ def markdown(reports):
         for c in r.get("files", []):
             if c.get("reason") == "not part of this entry":
                 continue
-            if c.get("checked") and c.get("format") in ("mmr-results", "mmr-coils"):
+            if c.get("checked") and c.get("format") in ("mmr-results", "mmr-fieldsystem", "mmr-coils"):
                 lines.append(f"- `{c['name']}`: {'valid' if c.get('valid') else 'NOT valid'} {c['format']} {c['version']}")
             elif c.get("checked"):
                 sens = ", ".join(f"{k} ({v})" for k, v in (c.get("sensors") or {}).items())

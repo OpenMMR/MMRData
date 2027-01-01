@@ -4,7 +4,7 @@ A curated catalogue of open data sets of wireless magnetic sensors (magneto-mech
 magnetoelastic strips) in the [MMR Data Format](https://github.com/OpenMMR/MMRDataFormat).
 Site: https://openmmr.github.io/MMRData/
 
-**Status: preview.** The MMR Data Format is a draft (0.3). Until its release the catalogue lists test records in
+**Status: preview.** The MMR Data Format is a draft (0.2). Until its release the catalogue lists test records in
 the Zenodo sandbox, marked as tests.
 
 ## How it works

@@ -31,13 +31,13 @@ def metadata(path, info):
         "creators": [{"name": "OpenMMR"}],
         "description": (
             f"<p>Test record for the MMRData catalogue: the example file <code>{path.name}</code> of the "
-            "MMR Data Format (draft 0.3), https://github.com/OpenMMR/MMRDataFormat.</p>"
+            "MMR Data Format (draft 0.2), https://github.com/OpenMMR/MMRDataFormat.</p>"
             f"<p>Sensors: {sensors or 'none'}; {info.get('frames', 0)} frames at "
             f"{(info.get('samplingFrequency_Hz') or 0) / 1e3:g} kHz. Synthetic or simulated data, no measurement.</p>"),
         "license": "cc-by-4.0",
         "access_right": "open",
         "keywords": ["MMR Data Format", "magneto-mechanical resonator", "wireless magnetic sensor", "test"],
-        "version": "0.3-draft",
+        "version": "0.2-draft",
     }
 
 
